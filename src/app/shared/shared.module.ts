@@ -14,6 +14,5 @@ import { ImagePickerComponent } from './pickers/image-picker/image-picker.compon
   ],
   imports: [CommonModule, IonicModule],
   exports: [LocationPickerComponent, ImagePickerComponent, MapModalComponent],
-  entryComponents: [MapModalComponent],
 })
 export class SharedModule {}

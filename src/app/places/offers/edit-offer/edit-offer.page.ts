@@ -12,6 +12,7 @@ import { Place } from '../../place.model';
 import { PlacesService } from '../../places.service';
 
 @Component({
+  standalone: false,
   selector: 'app-edit-offer',
   templateUrl: './edit-offer.page.html',
   styleUrls: ['./edit-offer.page.scss'],

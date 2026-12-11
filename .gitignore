@@ -33,4 +33,8 @@ npm-debug.log*
 /platforms
 /plugins
 /src/enviroments
+/src/environments
+/.angular/cache
+/playwright-report
+/test-results
 /www

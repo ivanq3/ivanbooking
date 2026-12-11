@@ -2,19 +2,23 @@ import { Component, OnInit, OnDestroy, RendererFactory2 } from '@angular/core';
 
 import { Platform } from '@ionic/angular';
 import { AuthService } from './auth/auth.service';
-import { Plugins, Capacitor, AppState } from '@capacitor/core';
+import { App, AppState } from '@capacitor/app';
+import { Capacitor, PluginListenerHandle } from '@capacitor/core';
+import { SplashScreen } from '@capacitor/splash-screen';
 
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { take } from 'rxjs/operators';
 
 @Component({
+  standalone: false,
   selector: 'app-root',
   templateUrl: 'app.component.html',
   styleUrls: ['app.component.scss'],
 })
 export class AppComponent implements OnInit, OnDestroy {
   private authSub: Subscription;
+  private appStateListener?: Promise<PluginListenerHandle>;
   private previousAuthState = false;
   private dark = false;
   renderer: any;
@@ -51,7 +55,7 @@ export class AppComponent implements OnInit, OnDestroy {
       }
       this.previousAuthState = isAuth;
     });
-    Plugins.App.addListener(
+    this.appStateListener = App.addListener(
       'appStateChange',
       this.checkAuthOnResume.bind(this)
     );
@@ -60,7 +64,7 @@ export class AppComponent implements OnInit, OnDestroy {
   initializeApp() {
     this.platform.ready().then(() => {
       if (Capacitor.isPluginAvailable('SplashScreen')) {
-        Plugins.SplashScreen.hide();
+        return SplashScreen.hide();
       }
     });
   }
@@ -74,6 +78,7 @@ export class AppComponent implements OnInit, OnDestroy {
     if (this.authSub) {
       this.authSub.unsubscribe();
     }
+    void this.appStateListener?.then((listener) => listener.remove());
   }
 
   private checkAuthOnResume(state: AppState) {

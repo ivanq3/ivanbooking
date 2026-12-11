@@ -2,6 +2,7 @@ import { Component, OnInit, Input } from '@angular/core';
 import { Place } from '../../place.model';
 
 @Component({
+  standalone: false,
   selector: 'app-offer-item',
   templateUrl: './offer-item.component.html',
   styleUrls: ['./offer-item.component.scss'],

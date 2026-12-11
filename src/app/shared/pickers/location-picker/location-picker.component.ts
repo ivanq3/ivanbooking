@@ -7,13 +7,15 @@ import {
 import { HttpClient } from '@angular/common/http';
 import { map, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
-import { Plugins, Capacitor } from '@capacitor/core';
+import { Capacitor } from '@capacitor/core';
+import { Geolocation } from '@capacitor/geolocation';
 
 import { MapModalComponent } from '../../map-modal/map-modal.component';
 import { environment } from '../../../../environments/environment';
 import { Coordinates, PlaceLocation } from '../../../places/location.model';
 
 @Component({
+  standalone: false,
   selector: 'app-location-picker',
   templateUrl: './location-picker.component.html',
   styleUrls: ['./location-picker.component.scss'],
@@ -73,7 +75,7 @@ export class LocationPickerComponent implements OnInit {
       return;
     }
     this.isLoading = true;
-    Plugins.Geolocation.getCurrentPosition()
+    Geolocation.getCurrentPosition()
       .then((geoPosition) => {
         const coordinates: Coordinates = {
           lat: geoPosition.coords.latitude,

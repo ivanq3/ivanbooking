@@ -1,9 +1,10 @@
 import { Component, OnInit, Input, ViewChild } from '@angular/core';
-import { Place } from 'src/app/places/place.model';
+import { Place } from '../../places/place.model';
 import { ModalController } from '@ionic/angular';
 import { NgForm } from '@angular/forms';
 
 @Component({
+  standalone: false,
   selector: 'app-create-booking',
   templateUrl: './create-booking.component.html',
   styleUrls: ['./create-booking.component.scss'],

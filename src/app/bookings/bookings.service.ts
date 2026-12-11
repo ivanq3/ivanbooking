@@ -120,7 +120,7 @@ export class BookingsService {
       map((bookingData) => {
         const bookings = [];
         for (const key in bookingData) {
-          if (bookingData.hasOwnProperty(key)) {
+          if (Object.hasOwn(bookingData, key)) {
             bookings.push(
               new Booking(
                 key,

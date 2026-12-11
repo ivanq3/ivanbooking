@@ -42,7 +42,7 @@ export class PlacesService {
       map((resData) => {
         const places = [];
         for (const key in resData) {
-          if (resData.hasOwnProperty(key)) {
+          if (Object.hasOwn(resData, key)) {
             places.push(
               new Place(
                 key,

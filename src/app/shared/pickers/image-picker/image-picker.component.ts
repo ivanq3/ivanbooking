@@ -7,16 +7,13 @@ import {
   ElementRef,
   Input,
 } from '@angular/core';
-import {
-  Plugins,
-  Capacitor,
-  CameraSource,
-  CameraResultType,
-} from '@capacitor/core';
+import { Camera, CameraSource, CameraResultType } from '@capacitor/camera';
+import { Capacitor } from '@capacitor/core';
 import { Platform } from '@ionic/angular';
 import { DomSanitizer } from '@angular/platform-browser';
 
 @Component({
+  standalone: false,
   selector: 'app-image-picker',
   templateUrl: './image-picker.component.html',
   styleUrls: ['./image-picker.component.scss'],
@@ -44,7 +41,7 @@ export class ImagePickerComponent implements OnInit {
       this.filePicker.nativeElement.click();
       return;
     }
-    Plugins.Camera.getPhoto({
+    Camera.getPhoto({
       quality: 20,
       source: CameraSource.Prompt,
       correctOrientation: true,

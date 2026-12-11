@@ -28,6 +28,7 @@ function base64toBlob(base64Data, contentType) {
 }
 
 @Component({
+  standalone: false,
   selector: 'app-new-offer',
   templateUrl: './new-offer.page.html',
   styleUrls: ['./new-offer.page.scss'],

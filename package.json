@@ -55,5 +55,22 @@
     "tslint": "~6.1.0",
     "typescript": "~3.8.3"
   },
+  "overrides": {
+    "loader-utils@^1": "^1.4.2",
+    "loader-utils@^2": "^2.0.4",
+    "request": {
+      "form-data": "^2.5.6"
+    },
+    "socket.io-parser@~3.3.0": {
+      ".": "3.3.6",
+      "debug": "^4.4.3"
+    },
+    "socket.io-parser@~3.4.0": {
+      ".": "3.4.5",
+      "debug": "^4.4.3"
+    },
+    "tar": "^8.0.2",
+    "websocket-driver": "^0.8.3"
+  },
   "description": "An Ionic project"
 }

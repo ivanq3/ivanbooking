@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
 
 import { LocationPickerComponent } from './location-picker.component';
@@ -7,8 +7,8 @@ describe('LocationPickerComponent', () => {
   let component: LocationPickerComponent;
   let fixture: ComponentFixture<LocationPickerComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       declarations: [ LocationPickerComponent ],
       imports: [IonicModule.forRoot()]
     }).compileComponents();
@@ -16,7 +16,7 @@ describe('LocationPickerComponent', () => {
     fixture = TestBed.createComponent(LocationPickerComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  }));
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();

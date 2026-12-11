@@ -10,6 +10,7 @@ import { PlacesService } from '../places.service';
 import { AuthService } from '../../auth/auth.service';
 
 @Component({
+  standalone: false,
   selector: 'app-discover',
   templateUrl: './discover.page.html',
   styleUrls: ['./discover.page.scss'],

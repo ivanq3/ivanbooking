@@ -18,6 +18,7 @@ import { MapModalComponent } from '../../../shared/map-modal/map-modal.component
 import { switchMap, take } from 'rxjs/operators';
 
 @Component({
+  standalone: false,
   selector: 'app-place-detail',
   templateUrl: './place-detail.page.html',
   styleUrls: ['./place-detail.page.scss'],

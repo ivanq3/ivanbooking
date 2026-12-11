@@ -55,8 +55,7 @@
           <ion-item>
             <ion-label position="floating">From</ion-label>
             <ion-datetime
-              display-format="DD MMM YYYY"
-              picker-format="DD MMM YYYY"
+              presentation="date"
               [min]="selectedPlace.availableFrom.toISOString()"
               [max]="selectedPlace.availableTo.toISOString()"
               [ngModel]="startDate"
@@ -72,8 +71,7 @@
           <ion-item>
             <ion-label position="floating">To</ion-label>
             <ion-datetime
-              display-format="DD MMM YYYY"
-              picker-format="DD MMM YYYY"
+              presentation="date"
               [min]="startDateCtrl.value"
               [max]="selectedPlace.availableTo.toISOString()"
               [ngModel]="endDate"

@@ -2,7 +2,7 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, from } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
-import { Plugins } from '@capacitor/core';
+import { Preferences } from '@capacitor/preferences';
 
 import { environment } from '../../environments/environment';
 import { User } from './user.model';
@@ -24,6 +24,7 @@ export class AuthService implements OnDestroy {
   // tslint:disable-next-line: variable-name
   private _user = new BehaviorSubject<User>(null);
   private activeLogoutTimer: any;
+  private preferencesReady?: Promise<void>;
 
   get userIsAuthenticated() {
     return this._user.asObservable().pipe(
@@ -62,7 +63,7 @@ export class AuthService implements OnDestroy {
   constructor(private http: HttpClient) {}
 
   autoLogin() {
-    return from(Plugins.Storage.get({ key: 'authData' })).pipe(
+    return from(this.initializePreferences().then(() => Preferences.get({ key: 'authData' }))).pipe(
       map((storedData) => {
         if (!storedData || !storedData.value) {
           return null;
@@ -124,7 +125,7 @@ export class AuthService implements OnDestroy {
       clearTimeout(this.activeLogoutTimer);
     }
     this._user.next(null);
-    Plugins.Storage.remove({ key: 'authData' });
+    void this.initializePreferences().then(() => Preferences.remove({ key: 'authData' }));
   }
 
   private autoLogout(duration: number) {
@@ -163,7 +164,11 @@ export class AuthService implements OnDestroy {
     email: string
   ) {
     const data = JSON.stringify({ userId, token, tokenExpirationDate, email });
-    Plugins.Storage.set({ key: 'authData', value: data });
+    void this.initializePreferences().then(() => Preferences.set({ key: 'authData', value: data }));
+  }
+
+  private initializePreferences() {
+    return this.preferencesReady ??= Preferences.migrate().then(() => Preferences.removeOld());
   }
 
   ngOnDestroy() {

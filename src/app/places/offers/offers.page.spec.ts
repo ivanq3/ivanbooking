@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
 
 import { OffersPage } from './offers.page';
@@ -7,8 +7,8 @@ describe('OffersPage', () => {
   let component: OffersPage;
   let fixture: ComponentFixture<OffersPage>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       declarations: [ OffersPage ],
       imports: [IonicModule.forRoot()]
     }).compileComponents();
@@ -16,7 +16,7 @@ describe('OffersPage', () => {
     fixture = TestBed.createComponent(OffersPage);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  }));
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();

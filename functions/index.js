@@ -1,92 +1,93 @@
-const functions = require('firebase-functions');
+const { randomUUID } = require('node:crypto');
+const busboy = require('busboy');
 const cors = require('cors')({ origin: true });
-const Busboy = require('busboy');
-const os = require('os');
-const path = require('path');
-const fs = require('fs');
-const uuid = require('uuid/v4');
-const fbAdmin = require('firebase-admin');
+const { initializeApp } = require('firebase-admin/app');
+const { getAuth } = require('firebase-admin/auth');
+const { getStorage } = require('firebase-admin/storage');
+const { https } = require('firebase-functions/v1');
 
-const { Storage } = require('@google-cloud/storage');
+initializeApp();
+const bucketName = 'ivan-booking.appspot.com';
 
-const storage = new Storage({
-  projectId: 'ivan-booking',
-});
+function readImage(req) {
+  return new Promise((resolve, reject) => {
+    const upload = busboy({ headers: req.headers, limits: { files: 1 } });
+    const chunks = [];
+    let image;
+    let previousPath;
 
-fbAdmin.initializeApp({
-  credential: fbAdmin.credential.cert(require('./ivan-booking.json')),
-});
-
-exports.storeImage = functions.https.onRequest((req, res) => {
-  return cors(req, res, () => {
-    if (req.method !== 'POST') {
-      return res.status(500).json({ message: 'Not allowed.' });
-    }
-
-    if (
-      !req.headers.authorization ||
-      !req.headers.authorization.startsWith('Bearer ')
-    ) {
-      return res.status(401).json({ error: 'Unauthorized!' });
-    }
-
-    let idToken;
-    idToken = req.headers.authorization.split('Bearer ')[1];
-    const busboy = new Busboy({ headers: req.headers });
-    let uploadData;
-    let oldImagePath;
-
-    busboy.on('file', (fieldname, file, filename, encoding, mimetype) => {
-      const filePath = path.join(os.tmpdir(), filename);
-      uploadData = { filePath: filePath, type: mimetype, name: filename };
-      file.pipe(fs.createWriteStream(filePath));
+    upload.on('file', (_name, file, { filename, mimeType }) => {
+      image = { filename, mimeType };
+      file.on('data', (chunk) => chunks.push(chunk));
+      file.on('error', reject);
     });
-
-    busboy.on('field', (fieldname, value) => {
-      oldImagePath = decodeURIComponent(value);
+    upload.on('field', (name, value) => {
+      if (name === 'oldImagePath') previousPath = value;
     });
-
-    busboy.on('finish', () => {
-      const id = uuid();
-      let imagePath = 'images/' + id + '-' + uploadData.name;
-      if (oldImagePath) {
-        imagePath = oldImagePath;
+    upload.on('filesLimit', () => reject(new Error('Expected one image')));
+    upload.on('error', reject);
+    upload.on('close', () => {
+      if (!image || !image.filename || chunks.length === 0) {
+        reject(new Error('Expected an image'));
+        return;
       }
-
-      return fbAdmin
-        .auth()
-        .verifyIdToken(idToken)
-        .then((decodedToken) => {
-          return storage
-            .bucket('ivan-booking.appspot.com')
-            .upload(uploadData.filePath, {
-              uploadType: 'media',
-              destination: imagePath,
-              metadata: {
-                metadata: {
-                  contentType: uploadData.type,
-                  firebaseStorageDownloadTokens: id,
-                },
-              },
-            });
-        })
-
-        .then(() => {
-          return res.status(201).json({
-            imageUrl:
-              'https://firebasestorage.googleapis.com/v0/b/' +
-              storage.bucket('ivan-booking.appspot.com').name +
-              '/o/' +
-              encodeURIComponent(imagePath) +
-              '?alt=media&token=' +
-              id,
-            imagePath: imagePath,
-          });
-        })
-        .catch((error) => {
-          return res.status(401).json({ error: 'Unauthorized!' });
+      try {
+        resolve({
+          ...image,
+          data: Buffer.concat(chunks),
+          previousPath: previousPath ? decodeURIComponent(previousPath) : undefined,
         });
+      } catch (error) {
+        reject(error);
+      }
     });
-    return busboy.end(req.rawBody);
+    upload.end(req.rawBody);
   });
-});
+}
+
+exports.storeImage = https.onRequest((req, res) => cors(req, res, async () => {
+  if (req.method !== 'POST') {
+    res.set('Allow', 'POST').status(405).json({ message: 'Not allowed.' });
+    return;
+  }
+
+  const idToken = req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1];
+  if (!idToken) {
+    res.status(401).json({ error: 'Unauthorized!' });
+    return;
+  }
+  try {
+    await getAuth().verifyIdToken(idToken);
+  } catch {
+    res.status(401).json({ error: 'Unauthorized!' });
+    return;
+  }
+
+  let image;
+  try {
+    image = await readImage(req);
+  } catch {
+    res.status(400).json({ error: 'Invalid image upload.' });
+    return;
+  }
+
+  const id = randomUUID();
+  const imagePath = image.previousPath || 'images/' + id + '-' + image.filename;
+  try {
+    await getStorage().bucket(bucketName).file(imagePath).save(image.data, {
+      resumable: false,
+      metadata: {
+        contentType: image.mimeType,
+        metadata: { firebaseStorageDownloadTokens: id },
+      },
+    });
+  } catch (error) {
+    console.error('Image upload failed', error);
+    res.status(500).json({ error: 'Image upload failed.' });
+    return;
+  }
+
+  const imageUrl = 'https://firebasestorage.googleapis.com/v0/b/' + bucketName +
+    '/o/' + encodeURIComponent(imagePath) + '?alt=media&token=' + id;
+  res.status(201).json({ imageUrl, imagePath });
+}));
